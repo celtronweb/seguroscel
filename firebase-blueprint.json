@@ -1,0 +1,404 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["Super Admin", "Admin", "Corretor", "Cliente", "Colaborador"] },
+        "avatar": { "type": "string" },
+        "companyId": { "type": "number" },
+        "phone": { "type": "string" },
+        "salesGoal": { "type": "number" },
+        "workShiftId": { "type": "string" },
+        "brokerId": { "type": "number" },
+        "brokerContactEmail": { "type": "string", "format": "email" }
+      },
+      "required": ["id", "name", "email", "role"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "Insurance company information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "name": { "type": "string" },
+        "logo": { "type": "string" },
+        "plan": { "type": "string" },
+        "subscriptionStatus": { "type": "string", "enum": ["Ativa", "Atrasada", "Cancelada"] },
+        "monthlyFee": { "type": "number" },
+        "nextPaymentDate": { "type": "string" },
+        "creationDate": { "type": "string" },
+        "cnpj": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "responsibleName": { "type": "string" },
+        "responsibleCpf": { "type": "string" },
+        "loginBannersEnabled": { "type": "boolean" },
+        "trialExpiresAt": { "type": "string" }
+      },
+      "required": ["id", "name", "plan", "subscriptionStatus"]
+    },
+    "InsurancePolicy": {
+      "title": "InsurancePolicy",
+      "description": "Insurance policy details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "policyNumber": { "type": "string" },
+        "type": { "type": "string", "enum": ["Automóvel", "Residencial", "Vida", "Empresarial"] },
+        "clientId": { "type": "number" },
+        "status": { "type": "string", "enum": ["Ativa", "Vencida", "Cancelada"] },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "premium": { "type": "number" },
+        "brokerId": { "type": "number" },
+        "commission": { "type": "number" },
+        "clientName": { "type": "string" },
+        "companyId": { "type": "number" }
+      },
+      "required": ["id", "policyNumber", "type", "clientId", "status"]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "Insurance quote details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "status": { "type": "string", "enum": ["Aprovada", "Pendente", "Rejeitada"] },
+        "companyId": { "type": "number" },
+        "clientName": { "type": "string" },
+        "clientId": { "type": "number" },
+        "value": { "type": "number" },
+        "commission": { "type": "number" },
+        "dueDate": { "type": "string" },
+        "productType": { "type": "string" },
+        "creationDate": { "type": "string" },
+        "insurerName": { "type": "string" },
+        "brokerId": { "type": "number" }
+      },
+      "required": ["id", "status", "clientName", "clientId", "value"]
+    },
+    "Claim": {
+      "title": "Claim",
+      "description": "Insurance claim details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "status": { "type": "string", "enum": ["Em Análise", "Aprovado", "Negado"] },
+        "companyId": { "type": "number" },
+        "clientName": { "type": "string" },
+        "claimDate": { "type": "string" },
+        "clientId": { "type": "number" },
+        "type": { "type": "string" },
+        "policyNumber": { "type": "string" },
+        "description": { "type": "string" },
+        "notes": { "type": "string" },
+        "brokerId": { "type": "number" }
+      },
+      "required": ["id", "status", "clientName", "clientId", "policyNumber"]
+    },
+    "ThemeSettings": {
+      "title": "ThemeSettings",
+      "description": "Application theme settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "primaryColor": { "type": "string" },
+        "backgroundImageUrl": { "type": "string" },
+        "logoUrl": { "type": "string" }
+      },
+      "required": ["id", "primaryColor"]
+    },
+    "WorkShift": {
+      "title": "WorkShift",
+      "description": "Employee work shifts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "companyId": { "type": "number" },
+        "name": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" }
+      },
+      "required": ["id", "companyId", "name", "startTime", "endTime"]
+    },
+    "AccessLog": {
+      "title": "AccessLog",
+      "description": "User access logs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "number" },
+        "userName": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "action": { "type": "string" },
+        "companyId": { "type": "number" }
+      },
+      "required": ["id", "userId", "timestamp", "action"]
+    },
+    "CompanySettings": {
+      "title": "CompanySettings",
+      "description": "Company-specific settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "companyId": { "type": "number" },
+        "notifications": { "type": "object" },
+        "automation": { "type": "object" },
+        "paymentSettings": { "type": "object" }
+      },
+      "required": ["id", "companyId"]
+    },
+    "CompanyRequest": {
+      "title": "CompanyRequest",
+      "description": "Request for a new company account",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "companyName": { "type": "string" },
+        "cnpj": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "responsibleName": { "type": "string" },
+        "responsibleCpf": { "type": "string" },
+        "responsibleEmail": { "type": "string" },
+        "requestDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pendente", "Aprovado", "Rejeitado"] },
+        "planId": { "type": "string" }
+      },
+      "required": ["id", "companyName", "responsibleEmail", "status"]
+    },
+    "InsuranceProduct": {
+      "title": "InsuranceProduct",
+      "description": "Available insurance products",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "minPremium": { "type": "number" }
+      },
+      "required": ["id", "name"]
+    },
+    "Document": {
+      "title": "Document",
+      "description": "Uploaded client documents",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "uploadDate": { "type": "string" },
+        "status": { "type": "string" },
+        "url": { "type": "string" },
+        "clientId": { "type": "number" },
+        "companyId": { "type": "number" }
+      },
+      "required": ["id", "title", "url"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Subscription or policy invoices",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "companyId": { "type": "number" },
+        "amount": { "type": "number" },
+        "dueDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["Paga", "Pendente", "Atrasada"] },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "amount", "status"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "System-wide announcements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "date": { "type": "string" },
+        "targetRole": { "type": "string" }
+      },
+      "required": ["id", "title", "content"]
+    },
+    "LoginScreenBanner": {
+      "title": "LoginScreenBanner",
+      "description": "Marketing banners for login screen",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "image": { "type": "string" },
+        "link": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "Plan": {
+      "title": "Plan",
+      "description": "Available subscription plans",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "monthlyFee": { "type": "number" },
+        "features": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "name", "monthlyFee"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Public website content",
+      "type": "object",
+      "properties": {
+        "aboutUs": { "type": "string" },
+        "usefulLinks": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "SponsorshipAd": {
+      "title": "SponsorshipAd",
+      "description": "Global ad shown in the platform",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "image": { "type": "string" },
+        "link": { "type": "string" }
+      }
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Internal notifications for admins",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "companyId": { "type": "number" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "date": { "type": "string" },
+        "read": { "type": "boolean" }
+      },
+      "required": ["id", "title", "message"]
+    },
+    "ChatConversation": {
+      "title": "ChatConversation",
+      "description": "Conversations between users",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "participantIds": { "type": "array", "items": { "type": "number" } },
+        "lastMessage": { "type": "object" },
+        "unreadCount": { "type": "number" }
+      },
+      "required": ["id", "participantIds"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual chat messages",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "number" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "attachment": { "type": "object" }
+      },
+      "required": ["id", "senderId", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/companies/{companyId}": {
+      "schema": "Company",
+      "description": "Insurance companies"
+    },
+    "/policies/{policyId}": {
+      "schema": "InsurancePolicy",
+      "description": "Insurance policies"
+    },
+    "/quotes/{quoteId}": {
+      "schema": "Quote",
+      "description": "Insurance quotes"
+    },
+    "/claims/{claimId}": {
+      "schema": "Claim",
+      "description": "Insurance claims"
+    },
+    "/products/{productId}": {
+      "schema": "InsuranceProduct",
+      "description": "Insurance products"
+    },
+    "/documents/{documentId}": {
+      "schema": "Document",
+      "description": "Client documents"
+    },
+    "/invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Policy invoices"
+    },
+    "/announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "System announcements"
+    },
+    "/companyRequests/{requestId}": {
+      "schema": "CompanyRequest",
+      "description": "Requests to join the platform"
+    },
+    "/loginBanners/{bannerId}": {
+      "schema": "LoginScreenBanner",
+      "description": "Banners on the login screen"
+    },
+    "/plans/{planId}": {
+      "schema": "Plan",
+      "description": "Subscription plans"
+    },
+    "/siteContent/main": {
+      "schema": "SiteContent",
+      "description": "Content for the public site"
+    },
+    "/sponsorshipAd/main": {
+      "schema": "SponsorshipAd",
+      "description": "Global sponsorship ad"
+    },
+    "/adminNotifications/{notificationId}": {
+      "schema": "AdminNotification",
+      "description": "Notifications for admins"
+    },
+    "/conversations/{conversationId}": {
+      "schema": "ChatConversation",
+      "description": "Chat conversations"
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Chat messages"
+    },
+    "/themeSettings/{documentId}": {
+      "schema": "ThemeSettings",
+      "description": "Theme settings"
+    },
+    "/workShifts/{shiftId}": {
+      "schema": "WorkShift",
+      "description": "Work shifts"
+    },
+    "/accessLogs/{logId}": {
+      "schema": "AccessLog",
+      "description": "Access logs"
+    },
+    "/companySettings/{settingsId}": {
+      "schema": "CompanySettings",
+      "description": "Company settings"
+    }
+  }
+}

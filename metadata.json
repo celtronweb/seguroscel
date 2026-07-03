@@ -1,0 +1,7 @@
+{
+  "name": "WebcelSeguros - Painel de Gestão Administrativa",
+  "description": "Uma plataforma de gerenciamento para seguradoras, oferecendo painéis dedicados para administradores, colaboradores e clientes para gerenciar usuários, documentos e cotações.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

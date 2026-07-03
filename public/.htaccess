@@ -1,0 +1,14 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. Redirecionar /api/* para o arquivo api.php
+  # Se a URL for /api/users-data, ela será processada pelo api.php
+  RewriteRule ^api/(.*)$ api.php/$1 [L,QSA]
+
+  # 2. React Router - Redirecionar tudo para index.html
+  # Se o arquivo ou diretório físico não existir, manda pro index.html (SPA)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>

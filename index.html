@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebcelSeguros - Painel de Gestão Administrativa</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  html, body, #root {
+    height: 100%;
+  }
+  @keyframes fade-in-up {
+      0% {
+          opacity: 0;
+          transform: translateY(20px);
+      }
+      100% {
+          opacity: 1;
+          transform: translateY(0);
+      }
+  }
+  .animate-fade-in-up {
+      animation: fade-in-up 0.5s ease-out forwards;
+  }
+  @keyframes gradient-animation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+  }
+  .animate-gradient {
+      background-size: 200% 200%;
+      animation: gradient-animation 15s ease infinite;
+  }
+  .toggle-checkbox:checked {
+      right: 0;
+      border-color: var(--color-primary, #2563eb);
+  }
+  .toggle-checkbox:checked + .toggle-label {
+      background-color: var(--color-primary, #2563eb);
+  }
+  .draggable-row {
+    cursor: grab;
+  }
+  .draggable-row:active {
+    cursor: grabbing;
+  }
+  .drag-over-top {
+      box-shadow: inset 0 2px 0 0 #3b82f6; /* blue-500 */
+  }
+  .drag-over-bottom {
+      box-shadow: inset 0 -2px 0 0 #3b82f6; /* blue-500 */
+  }
+</style>
+<link rel="stylesheet" href="index.css">
+</head>
+  <body class="bg-gray-100 dark:bg-gray-900">
+    <div id="root"></div>
+    <script type="module" src="index.tsx"></script>
+  </body>
+</html>

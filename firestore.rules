@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Primitives & Helpers
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isSuperAdmin() {
+      return isVerified() && (
+        request.auth.token.email == "celtronweb@gmail.com" || 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "Super Admin"
+      );
+    }
+
+    function getUser() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isVerified() && (isSuperAdmin() || getUser().role == "Admin");
+    }
+
+    function belongsToCompany(companyId) {
+      return isVerified() && (isSuperAdmin() || getUser().companyId == companyId);
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // ===============================================================
+    // Validation Helpers
+    // ===============================================================
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'role']) &&
+             data.name is string && data.name.size() <= 100 &&
+             data.email is string && data.email.size() <= 100 &&
+             data.role in ["Super Admin", "Admin", "Corretor", "Cliente", "Colaborador"];
+    }
+
+    function isValidCompany(data) {
+      return data.keys().hasAll(['id', 'name', 'plan', 'subscriptionStatus']) &&
+             data.name is string && data.name.size() <= 100 &&
+             data.plan is string &&
+             data.subscriptionStatus in ["Ativa", "Atrasada", "Cancelada"];
+    }
+
+    function isValidPolicy(data) {
+      return data.keys().hasAll(['id', 'policyNumber', 'type', 'clientId', 'status']) &&
+             data.policyNumber is string && data.policyNumber.size() <= 50 &&
+             data.status in ["Ativa", "Vencida", "Cancelada"];
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isVerified() && (isSuperAdmin() || isAdmin() || request.auth.uid == userId);
+      allow create: if isVerified() && isValidUser(incoming()) && (isSuperAdmin() || request.auth.uid == userId);
+      allow update: if isVerified() && isValidUser(incoming()) && (
+        isSuperAdmin() || 
+        (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'avatar', 'phone'])) ||
+        (isAdmin() && belongsToCompany(existing().companyId) && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'workShiftId', 'salesGoal']))
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    match /companies/{companyId} {
+      allow read: if isVerified();
+      allow create: if isSuperAdmin() && isValidCompany(incoming());
+      allow update: if (isSuperAdmin() || (isAdmin() && belongsToCompany(companyId))) && isValidCompany(incoming());
+      allow delete: if isSuperAdmin();
+    }
+
+    match /policies/{policyId} {
+      allow read: if isVerified() && (isSuperAdmin() || belongsToCompany(existing().companyId));
+      allow create: if isVerified() && isValidPolicy(incoming()) && (isSuperAdmin() || isAdmin());
+      allow update: if isVerified() && isValidPolicy(incoming()) && (isSuperAdmin() || (isAdmin() && belongsToCompany(existing().companyId)));
+      allow delete: if isSuperAdmin();
+    }
+
+    // Generic rule for most collections that follow the companyId pattern
+    match /{collection}/{docId} {
+      allow read: if isVerified() && (
+        collection in ['quotes', 'claims', 'products', 'documents', 'invoices', 'workShifts', 'accessLogs', 'companySettings', 'adminNotifications'] && 
+        (isSuperAdmin() || belongsToCompany(resource.data.companyId))
+      );
+      allow write: if isVerified() && (
+        collection in ['quotes', 'claims', 'products', 'documents', 'invoices', 'workShifts', 'accessLogs', 'companySettings', 'adminNotifications'] && 
+        (isSuperAdmin() || (isAdmin() && (resource == null || belongsToCompany(resource.data.companyId))))
+      );
+    }
+
+    match /announcements/{id} {
+      allow read: if isVerified();
+      allow write: if isSuperAdmin();
+    }
+
+    match /companyRequests/{id} {
+      allow read: if isSuperAdmin();
+      allow create: if true; // Public submissions
+      allow update, delete: if isSuperAdmin();
+    }
+
+    match /loginBanners/{id} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    match /plans/{id} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    match /siteContent/{id} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    match /sponsorshipAd/{id} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    match /themeSettings/{id} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    match /conversations/{conversationId} {
+      allow read: if isVerified() && (isSuperAdmin() || getUser().id in resource.data.participantIds);
+      allow create: if isVerified() && (isSuperAdmin() || getUser().id in incoming().participantIds);
+      allow update: if isVerified() && (isSuperAdmin() || getUser().id in existing().participantIds);
+
+      match /messages/{messageId} {
+        allow read: if isVerified() && (isSuperAdmin() || getUser().id in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds);
+        allow create: if isVerified() && (isSuperAdmin() || getUser().id == incoming().senderId);
+      }
+    }
+  }
+}

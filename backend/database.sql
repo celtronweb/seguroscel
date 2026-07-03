@@ -1,0 +1,8 @@
+CREATE DATABASE IF NOT EXISTS webcelseguros_db;
+USE webcelseguros_db;
+
+CREATE TABLE IF NOT EXISTS app_collections (
+    collection_name VARCHAR(255) PRIMARY KEY,
+    data JSON NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
